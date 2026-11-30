@@ -31,9 +31,6 @@ const fmtOdd = (v: number | null | undefined) =>
 
 const fmtLine = (v: number | null | undefined) => (v == null ? "—" : v > 0 ? `+${v}` : String(v));
 
-const pair = (o: number | null | undefined, c: number | null | undefined) =>
-  o == null && c == null ? "—" : `${fmtOdd(o)} → ${fmtOdd(c)}`;
-
 const STATUS: Record<string, string> = { "8": "RET", "9": "WO" };
 
 
@@ -56,6 +53,8 @@ type Similar = {
   ftRes?: string;
   periods?: string | null;
   total?: number | null;
+  ptsH?: number | null;
+  ptsA?: number | null;
   o1?: number | null;
   c1?: number | null;
   o2?: number | null;
@@ -102,6 +101,21 @@ const settleAh = (side: "H" | "A", hs: number | null, as_: number | null, line: 
   return side === "H" ? (adj > 0 ? "hit" : "miss") : adj < 0 ? "hit" : "miss";
 };
 
+/** "6-1, 6-2" veya "6-1 6-2" -> ev/deplasman toplam oyun. Tenis AH çizgisi (ör. -6.5) OYUN farkıdır. */
+function gamesFromPeriods(periods: string | null | undefined): { h: number; a: number } | null {
+  const parts = String(periods ?? "").split(/[,\s]+/).filter(Boolean);
+  if (!parts.length) return null;
+  let h = 0;
+  let a = 0;
+  for (const p of parts) {
+    const m = /^(\d+)-(\d+)$/.exec(p);
+    if (!m) return null;
+    h += Number(m[1]);
+    a += Number(m[2]);
+  }
+  return { h, a };
+}
+
 function setCellsFromString(periods: string | null | undefined): (string | null)[] {
   const parts = String(periods ?? "").split(/[,\s]+/).filter(Boolean);
   return Array.from({ length: MAX_SETS }, (_, i) => parts[i] ?? null);
@@ -132,6 +146,17 @@ function totalGames(fx: TFixture): number | null {
   const a = parse(fx.away_periods);
   if (!h.length || h.length !== a.length) return null;
   return [...h, ...a].reduce((p, c) => p + c, 0);
+}
+
+/** Fikstür maçı: toplam oyunlar (home/away). Sadece bitmiş maçta dolu, aksi halde null. */
+function finishedGames(fx: TFixture): { h: number | null; a: number | null } {
+  if (fx.state !== "finished") return { h: null, a: null };
+  const parse = (v: unknown) =>
+    String(v ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "").map(Number);
+  const h = parse(fx.home_periods);
+  const a = parse(fx.away_periods);
+  if (!h.length || h.length !== a.length || [...h, ...a].some((x) => !Number.isFinite(x))) return { h: null, a: null };
+  return { h: h.reduce((p, c) => p + c, 0), a: a.reduce((p, c) => p + c, 0) };
 }
 
 function ftResult(hs: unknown, as_: unknown): "Home" | "Away" | "" {
@@ -384,6 +409,8 @@ export function TennisPanel({
                 : undefined;
             const mk = marketSnapshot(fixtureOdds, bmNum);
             const total = totalGames(selectedFixture);
+            const gm = finishedGames(selectedFixture);
+            const totalSettled = selectedFixture.state === "finished" ? total : null;
             const finished = selectedFixture.state === "finished" || selectedFixture.state === "live";
             const st = STATUS[String(selectedFixture.status)];
 
@@ -417,11 +444,15 @@ export function TennisPanel({
                           <th className={styles.num}>2 O</th>
                           <th className={styles.num}>2 C</th>
                           <th className={styles.num}>AH</th>
-                          <th className={styles.num}>AH H</th>
-                          <th className={styles.num}>AH A</th>
+                          <th className={styles.num}>AH H O</th>
+                          <th className={styles.num}>AH H C</th>
+                          <th className={styles.num}>AH A O</th>
+                          <th className={styles.num}>AH A C</th>
                           <th className={styles.num}>OU</th>
-                          <th className={styles.num}>O</th>
-                          <th className={styles.num}>U</th>
+                          <th className={styles.num}>O O</th>
+                          <th className={styles.num}>O C</th>
+                          <th className={styles.num}>U O</th>
+                          <th className={styles.num}>U C</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -445,11 +476,15 @@ export function TennisPanel({
                           <td className={styles.num}>{fmtOdd(mk.ml.ao)}</td>
                           <td className={styles.num}>{fmtOdd(mk.ml.ac)}</td>
                           <td className={styles.num}>{fmtLine(mk.ahLine)}</td>
-                          <td className={styles.num}>{pair(mk.ahH_o, mk.ahH_c)}</td>
-                          <td className={styles.num}>{pair(mk.ahA_o, mk.ahA_c)}</td>
+                          {oddCell(mk.ahH_o, settleAh("H", gm.h, gm.a, mk.ahLine))}
+                          {oddCell(mk.ahH_c, settleAh("H", gm.h, gm.a, mk.ahLine))}
+                          {oddCell(mk.ahA_o, settleAh("A", gm.h, gm.a, mk.ahLine))}
+                          {oddCell(mk.ahA_c, settleAh("A", gm.h, gm.a, mk.ahLine))}
                           <td className={styles.num}>{mk.ouLine ?? "—"}</td>
-                          <td className={styles.num}>{pair(mk.ouO_o, mk.ouO_c)}</td>
-                          <td className={styles.num}>{pair(mk.ouU_o, mk.ouU_c)}</td>
+                          {oddCell(mk.ouO_o, settleOu("O", totalSettled, mk.ouLine))}
+                          {oddCell(mk.ouO_c, settleOu("O", totalSettled, mk.ouLine))}
+                          {oddCell(mk.ouU_o, settleOu("U", totalSettled, mk.ouLine))}
+                          {oddCell(mk.ouU_c, settleOu("U", totalSettled, mk.ouLine))}
                         </tr>
                       </tbody>
                     </table>
@@ -507,17 +542,25 @@ function SimilarBlock({ sim }: { sim: SimState | undefined }) {
               <th className={styles.num}>2 O</th>
               <th className={styles.num}>2 C</th>
               <th className={styles.num}>AH</th>
-              <th className={styles.num}>AH H</th>
-              <th className={styles.num}>AH A</th>
+              <th className={styles.num}>AH H O</th>
+              <th className={styles.num}>AH H C</th>
+              <th className={styles.num}>AH A O</th>
+              <th className={styles.num}>AH A C</th>
               <th className={styles.num}>OU</th>
-              <th className={styles.num}>O</th>
-              <th className={styles.num}>U</th>
+              <th className={styles.num}>O O</th>
+              <th className={styles.num}>O C</th>
+              <th className={styles.num}>U O</th>
+              <th className={styles.num}>U C</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => {
               const hs = num(r.hs);
               const as_ = num(r.as);
+              // AH/OU oyun (game) bazlı: set skoru değil, toplanan oyun sayıları
+              const g = gamesFromPeriods(r.periods);
+              const gh = r.ptsH ?? g?.h ?? null;
+              const ga = r.ptsA ?? g?.a ?? null;
               const res = r.ftRes === "Home" || r.ftRes === "Away" ? r.ftRes : "";
               return (
                 <tr key={r.id}>
@@ -538,11 +581,15 @@ function SimilarBlock({ sim }: { sim: SimState | undefined }) {
                   {oddCell(r.o2, settleMl("A", hs, as_))}
                   {oddCell(r.c2, settleMl("A", hs, as_))}
                   <td className={styles.num}>{fmtLine(r.ahLine ?? null)}</td>
-                  {oddCell(r.ahH_c ?? r.ahH_o, settleAh("H", hs, as_, r.ahLine ?? null))}
-                  {oddCell(r.ahA_c ?? r.ahA_o, settleAh("A", hs, as_, r.ahLine ?? null))}
+                  {oddCell(r.ahH_o, settleAh("H", gh, ga, r.ahLine ?? null))}
+                  {oddCell(r.ahH_c, settleAh("H", gh, ga, r.ahLine ?? null))}
+                  {oddCell(r.ahA_o, settleAh("A", gh, ga, r.ahLine ?? null))}
+                  {oddCell(r.ahA_c, settleAh("A", gh, ga, r.ahLine ?? null))}
                   <td className={styles.num}>{r.ouLine ?? "—"}</td>
-                  {oddCell(r.ouO_c ?? r.ouO_o, settleOu("O", r.total ?? null, r.ouLine ?? null))}
-                  {oddCell(r.ouU_c ?? r.ouU_o, settleOu("U", r.total ?? null, r.ouLine ?? null))}
+                  {oddCell(r.ouO_o, settleOu("O", r.total ?? null, r.ouLine ?? null))}
+                  {oddCell(r.ouO_c, settleOu("O", r.total ?? null, r.ouLine ?? null))}
+                  {oddCell(r.ouU_o, settleOu("U", r.total ?? null, r.ouLine ?? null))}
+                  {oddCell(r.ouU_c, settleOu("U", r.total ?? null, r.ouLine ?? null))}
                 </tr>
               );
             })}
