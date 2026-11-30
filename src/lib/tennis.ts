@@ -120,6 +120,8 @@ type Store = {
   vec: Float32Array;
   index: Map<string, number>;
   haystack: string[];
+  /** 1 = çiftler maçı (lig adında "double" veya takım adında "/") */
+  dbl: Uint8Array;
 };
 
 const fold = (s: string) =>
@@ -128,6 +130,11 @@ const fold = (s: string) =>
     .replace(/ı/g, "i")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+
+/** Tekler / çiftler ayrımı: çiftlerin oran profili seyrek ve farklı (kısa maç tie-break'i) → karıştırılmamalı. */
+export function isDoublesMatch(league?: string | null, home?: string | null, away?: string | null): boolean {
+  return /double/i.test(String(league ?? "")) || String(home ?? "").includes("/") || String(away ?? "").includes("/");
+}
 
 /** meta.json'da league yoksa dosya adından türet: czech_republic_extraliga_men_2025_26.json.gz -> "Czech Republic Extraliga Men" */
 function leagueFromFile(file: string, season: string): string {
@@ -198,7 +205,8 @@ const load = () =>
     for (const x of matches) if (!x.league) x.league = leagueFromFile(x.file, x.season);
     const index = new Map<string, number>(matches.map((x, i) => [x.id, i]));
     const haystack = matches.map((x) => fold(`${x.home} ${x.away} ${x.league} ${x.season}`));
-    return { matches, dim, cols, weights, norm, vec, index, haystack };
+    const dbl = Uint8Array.from(matches, (x) => (isDoublesMatch(x.league, x.home, x.away) ? 1 : 0));
+    return { matches, dim, cols, weights, norm, vec, index, haystack, dbl };
   })().catch((e) => {
     cache = null;
     throw e;
@@ -281,6 +289,21 @@ export async function fetchFixtureTOdds(matchId: string): Promise<CompactOddsRow
   }
 }
 
+/** fixturet'ten maçın lig + takım adları (tekler/çiftler tespiti için) */
+async function fetchFixtureTInfo(matchId: string): Promise<boolean | null> {
+  try {
+    const rows = await sql.unsafe<{ league: string | null; tour: string | null; home_name: string | null; away_name: string | null }[]>(
+      `SELECT league, tour, home_name, away_name FROM fixturet WHERE match_id = $1 LIMIT 1`,
+      [matchId],
+    );
+    const r = rows[0];
+    if (!r) return null;
+    return isDoublesMatch(`${r.league ?? ""} ${r.tour ?? ""}`, r.home_name, r.away_name);
+  } catch {
+    return null;
+  }
+}
+
 /* ---------------------------------------------------------- benzerlik */
 
 /** ML olasılık toleransı kademeleri (mutlak fark, vig-free ev sahibi olasılığı). */
@@ -342,10 +365,12 @@ function nearestStored(
   S: Store,
   pool: number,
   skipId?: string,
+  doubles?: boolean,
 ): { j: number; distance: number }[] {
   const sc: { j: number; distance: number }[] = [];
   for (let j = 0; j < S.matches.length; j++) {
     if (skipId && S.matches[j].id === skipId) continue;
+    if (doubles != null && (S.dbl[j] === 1) !== doubles) continue;
     if (!hasScore(S.matches[j])) continue;
     const d = maskedDistance(q, S.vec, S.weights, j * S.dim);
     if (d !== Infinity) sc.push({ j, distance: d });
@@ -434,8 +459,15 @@ export async function similar(
     }
   }
 
-  const pool = strictBm ? Math.max(k * 40, 600) : Math.max(k * 8, 120);
-  const nearest = nearestStored(qCons, S, pool, eventId);
+  // Tekler/çiftler: sorgu maçıyla aynı tür aday aranır (yoksa seyrek profilli çiftler havuzu doldurur)
+  const qDoubles =
+    archiveIdx !== undefined
+      ? S.dbl[archiveIdx] === 1
+      : await fetchFixtureTInfo(eventId);
+
+  // Konsensüs de BM modu kadar geniş havuz: filtreler (olasılık/OU toleransı) sonradan uygulanıyor
+  const pool = Math.max(k * 40, 600);
+  const nearest = nearestStored(qCons, S, pool, eventId, qDoubles ?? undefined);
 
   // 3) Ham sezon dosyalarını yükle
   const files = [...new Set(nearest.map((x) => matches[x.j].file))];
