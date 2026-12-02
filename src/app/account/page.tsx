@@ -46,6 +46,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
   const upgrade = first(searchParams.upgrade) === "1";
   const upgradeSmart = first(searchParams.upgrade) === "smart";
   const checkoutOk = first(searchParams.checkout) === "success";
+  const resetMode = first(searchParams.reset) === "1";
 
   async function signOut() {
     "use server";
@@ -64,6 +65,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
         {checkoutOk ? (
           <p className={styles.bannerOk}>
             Payment received — access should unlock within a few seconds. Reload if needed.
+          </p>
+        ) : null}
+
+        {resetMode ? (
+          <p className={styles.bannerOk}>
+            You&apos;re signed in. Set your new password in the password section below.
           </p>
         ) : null}
 

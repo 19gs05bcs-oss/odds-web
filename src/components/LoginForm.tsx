@@ -10,7 +10,7 @@ type Props = {
   initialMode?: "signin" | "signup" | "magic";
 };
 
-type Mode = "signin" | "signup" | "magic";
+type Mode = "signin" | "signup" | "magic" | "forgot";
 
 function appOrigin(): string {
   if (typeof window !== "undefined") return window.location.origin;
@@ -23,6 +23,7 @@ export function LoginForm({ nextPath, error: initialError, initialMode = "signin
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [sent, setSent] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [error, setError] = useState(initialError || "");
   const [info, setInfo] = useState("");
   const [pending, setPending] = useState(false);
@@ -105,6 +106,46 @@ export function LoginForm({ nextPath, error: initialError, initialMode = "signin
     } finally {
       setPending(false);
     }
+  }
+
+  async function onForgot(e: React.FormEvent) {
+    e.preventDefault();
+    setPending(true);
+    setError("");
+    setInfo("");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const redirectTo = `${appOrigin()}/auth/callback?next=${encodeURIComponent("/account?reset=1")}`;
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (err) throw err;
+      setResetSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send reset email.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (resetSent) {
+    return (
+      <div className={styles.notice}>
+        <strong>Check your email</strong>
+        <p>
+          If an account exists for <strong>{email}</strong>, we sent a password reset link. Open it
+          in the same browser on this device, then set a new password on your account page.
+        </p>
+        <button
+          type="button"
+          className={styles.linkBtn}
+          onClick={() => {
+            setResetSent(false);
+            setMode("signin");
+          }}
+        >
+          ← Back to sign in
+        </button>
+      </div>
+    );
   }
 
   if (sent) {
@@ -191,6 +232,47 @@ export function LoginForm({ nextPath, error: initialError, initialMode = "signin
           {info ? <p className={styles.info}>{info}</p> : null}
           <button type="submit" className={styles.btn} disabled={pending}>
             {pending ? "Signing in…" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            className={styles.linkBtn}
+            onClick={() => {
+              setMode("forgot");
+              setError("");
+              setInfo("");
+            }}
+          >
+            Forgot password?
+          </button>
+        </form>
+      ) : null}
+
+      {mode === "forgot" ? (
+        <form className={styles.form} onSubmit={onForgot}>
+          <label className={styles.field}>
+            <span>Email</span>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </label>
+          {error ? <p className={styles.error}>{error}</p> : null}
+          <button type="submit" className={styles.btn} disabled={pending}>
+            {pending ? "Sending…" : "Send reset link"}
+          </button>
+          <button
+            type="button"
+            className={styles.linkBtn}
+            onClick={() => {
+              setMode("signin");
+              setError("");
+            }}
+          >
+            ← Back to sign in
           </button>
         </form>
       ) : null}
