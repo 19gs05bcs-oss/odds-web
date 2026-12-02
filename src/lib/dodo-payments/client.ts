@@ -19,6 +19,8 @@ export function productIdForPlan(plan: PlanId): string {
     pro: process.env.DODO_PRODUCT_PRO?.trim(),
     analyst: process.env.DODO_PRODUCT_ANALYST?.trim(),
     team: process.env.DODO_PRODUCT_TEAM?.trim(),
+    day: process.env.DODO_PRODUCT_DAY?.trim(),
+    weekend: process.env.DODO_PRODUCT_WEEKEND?.trim(),
   };
   const id = map[plan];
   if (!id) throw new Error(`Dodo Payments product not configured for plan: ${plan}`);

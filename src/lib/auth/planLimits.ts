@@ -2,6 +2,8 @@ import type { PlanId } from "@/lib/auth/subscription";
 
 /** Bir /api/analyze isteğinde birleştirilebilecek max oran kriteri sayısı. */
 export const MAX_CRITERIA: Record<PlanId, number> = {
+  day: 3,
+  weekend: 3,
   starter: 3,
   pro: 8,
   analyst: 15,
@@ -10,6 +12,8 @@ export const MAX_CRITERIA: Record<PlanId, number> = {
 
 /** Günlük (UTC gün) analiz arama limiti. */
 export const DAILY_SEARCH_LIMIT: Record<PlanId, number> = {
+  day: 15,
+  weekend: 20,
   starter: 20,
   pro: 100,
   analyst: 500,

@@ -20,6 +20,8 @@ export function variantIdForPlan(plan: PlanId): string {
     pro: process.env.LEMONSQUEEZY_VARIANT_PRO?.trim(),
     analyst: process.env.LEMONSQUEEZY_VARIANT_ANALYST?.trim(),
     team: process.env.LEMONSQUEEZY_VARIANT_TEAM?.trim(),
+    day: undefined,
+    weekend: undefined,
   };
   const id = map[plan];
   if (!id) throw new Error(`Lemon Squeezy variant not configured for plan: ${plan}`);

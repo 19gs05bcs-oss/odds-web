@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import type { PlanId } from "@/lib/auth/subscription";
-import { getSessionUser } from "@/lib/auth/session";
+import { hasActiveRecurringPlan, isWeekendPassWindow, type PlanId } from "@/lib/auth/subscription";
+import { getProfile, getSessionUser } from "@/lib/auth/session";
 import { createCheckout } from "@/lib/dodo-payments/client";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const PLANS = new Set<PlanId>(["starter", "pro", "analyst"]);
+const PLANS = new Set<PlanId>(["starter", "pro", "analyst", "day", "weekend"]);
 
 export async function POST(req: Request) {
   const user = await getSessionUser();
@@ -23,6 +23,23 @@ export async function POST(req: Request) {
   const plan = body.plan as PlanId;
   if (!plan || !PLANS.has(plan)) {
     return NextResponse.json({ ok: false, error: "Invalid plan." }, { status: 400 });
+  }
+
+  if (plan === "weekend" && !isWeekendPassWindow()) {
+    return NextResponse.json(
+      { ok: false, error: "Weekend Pass is sold Friday–Sunday (UTC). Try the Day Pass instead." },
+      { status: 400 },
+    );
+  }
+
+  if (plan === "day" || plan === "weekend") {
+    const profile = await getProfile(user.id);
+    if (hasActiveRecurringPlan(profile)) {
+      return NextResponse.json(
+        { ok: false, error: "You already have an active subscription — no pass needed." },
+        { status: 409 },
+      );
+    }
   }
 
   try {

@@ -2,7 +2,7 @@ import { HardLink } from "@/components/HardLink";
 import { AccountSettings } from "@/components/AccountSettings";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SubscribeButton } from "@/components/SubscribeButton";
-import { hasMemberAccess, hasSmartAnalysisAccess, isAdminEmail } from "@/lib/auth/subscription";
+import { hasMemberAccess, hasSmartAnalysisAccess, isAdminEmail, isPassPlan } from "@/lib/auth/subscription";
 import { getProfile, getSessionUser } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -132,7 +132,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
             </div>
             {profile?.current_period_end ? (
               <div>
-                <dt>Renews / ends</dt>
+                <dt>{isPassPlan(profile.plan_id) ? "Pass ends" : "Renews / ends"}</dt>
                 <dd>{fmtDate(profile.current_period_end)}</dd>
               </div>
             ) : null}
@@ -167,7 +167,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
           {!active ? (
             <div className={styles.plans}>
-              <SubscribeButton plan="starter" label="Starter — $9/mo" />
+              <SubscribeButton plan="day" label="Day Pass — $3 / 24h" />
+              <SubscribeButton plan="weekend" label="Weekend Pass — $5 / 48h (Fri–Sun)" />
+              <SubscribeButton plan="starter" label="Starter — $9 / 7 days" />
               <SubscribeButton plan="pro" featured label="Pro — $19/mo" />
               <SubscribeButton plan="analyst" label="Analyst — $30/mo" />
             </div>

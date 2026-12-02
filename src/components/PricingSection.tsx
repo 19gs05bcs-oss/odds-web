@@ -47,6 +47,36 @@ const PLANS = [
   },
 ];
 
+const PASSES = [
+  {
+    id: "day" as const,
+    name: "Day Pass",
+    price: 3,
+    period: "24 hours",
+    desc: "One match day, no commitment.",
+    features: [
+      "All 5 sports: football, handball, tennis, basketball, volleyball",
+      "Live fixture bulletin + Analyze",
+      "Up to 3 combined criteria / search",
+      "15 searches",
+    ],
+  },
+  {
+    id: "weekend" as const,
+    name: "Weekend Pass",
+    price: 5,
+    period: "48 hours",
+    desc: "Saturday + Sunday action. Sold Friday–Sunday.",
+    featured: true,
+    features: [
+      "All 5 sports: football, handball, tennis, basketball, volleyball",
+      "Live fixture bulletin + Analyze",
+      "Up to 3 combined criteria / search",
+      "20 searches / day",
+    ],
+  },
+];
+
 export function PricingSection() {
   return (
     <section id="pricing" className={styles.section}>
@@ -55,7 +85,7 @@ export function PricingSection() {
           <span className={styles.kicker}>Pricing</span>
           <h2 className={styles.title}>Paid access only</h2>
           <p className={styles.lead}>
-            No free tier. No trial. Subscribe via Dodo Payments to unlock live fixtures and
+            No free tier. No trial. Subscribe (or grab a short pass) via Dodo Payments to unlock live fixtures and
             the full archive. Try the{" "}
             <Link href="#demo" className={styles.inlineLink}>
               interactive demo
@@ -94,6 +124,40 @@ export function PricingSection() {
                 ))}
               </ul>
               <SubscribeButton plan={plan.id} featured={plan.featured} />
+            </article>
+          ))}
+        </div>
+
+        <header className={styles.head} style={{ marginTop: "2.5rem" }}>
+          <span className={styles.kicker}>Short passes</span>
+          <h3 className={styles.title} style={{ fontSize: "1.5rem" }}>
+            Just need a match day?
+          </h3>
+          <p className={styles.lead}>One-time payment. No renewal, nothing to cancel.</p>
+        </header>
+
+        <div className={styles.grid} style={{ gridTemplateColumns: "repeat(2, 1fr)", maxWidth: "46rem", marginInline: "auto" }}>
+          {PASSES.map((plan) => (
+            <article
+              key={plan.id}
+              className={`${styles.card} ${plan.featured ? styles.featured : ""}`}
+            >
+              <h3 className={styles.planName}>{plan.name}</h3>
+              <p className={styles.planDesc}>{plan.desc}</p>
+              <div className={styles.priceRow}>
+                <span className={styles.price}>
+                  <span className={styles.currency}>$</span>
+                  {plan.price}
+                </span>
+                <span className={styles.per}>/ {plan.period}</span>
+              </div>
+              <p className={styles.yearly}>one-time · does not renew</p>
+              <ul className={styles.features}>
+                {plan.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <SubscribeButton plan={plan.id} featured={plan.featured} label={`Get ${plan.name}`} />
             </article>
           ))}
         </div>

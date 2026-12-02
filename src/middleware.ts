@@ -72,7 +72,7 @@ export async function middleware(request: NextRequest) {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("subscription_status,is_admin,plan_id")
+    .select("subscription_status,is_admin,plan_id,access_until")
     .eq("id", user.id)
     .maybeSingle();
 
