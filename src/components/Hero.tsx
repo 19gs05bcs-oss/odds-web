@@ -13,7 +13,7 @@ const FEATURES = [
   },
   {
     title: "Season archive",
-    text: "Instantly surface historical games with the same odds shape across Flashscore seasons.",
+    text: "Instantly surface historical games with the same odds shape across a multi-season archive.",
   },
 ];
 
