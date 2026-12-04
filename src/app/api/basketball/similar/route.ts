@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceSportQuota } from "@/lib/auth/enforceSportQuota";
 import { similar, fetchFixtureBOdds, type CompactOddsRow } from "@/lib/basketball";
 
 export const runtime = "nodejs";
@@ -23,6 +24,8 @@ async function run({ id, k = 10, odds, bookmakerId, bookmakerName }: Params) {
   if (!id) {
     return NextResponse.json({ error: "missing_id", message: "match_id / id is required." }, { status: 400 });
   }
+  const denied = await enforceSportQuota("basketball", id);
+  if (denied) return denied;
   const resolvedOdds = odds?.length ? odds : await fetchFixtureBOdds(id);
   const result = await similar(id, Math.min(Math.max(Number(k) || 10, 1), 50), {
     oddsOverride: resolvedOdds,

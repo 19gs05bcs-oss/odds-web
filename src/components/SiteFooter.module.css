@@ -1,0 +1,40 @@
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 2rem 0 2.5rem;
+  background: var(--bg);
+}
+
+.age {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.age strong {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 1.5px solid var(--orange);
+  border-radius: 6px;
+  color: var(--orange);
+  font-size: 0.8rem;
+}
+
+.text {
+  margin: 0 0 0.5rem;
+  max-width: 52rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+
+.copy {
+  margin: 0.9rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+.copy a {
+  color: inherit;
+  text-decoration: underline;
+}

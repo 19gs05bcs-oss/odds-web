@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceSportQuota } from "@/lib/auth/enforceSportQuota";
 import {
   similar,
   fetchFixtureHOdds,
@@ -25,6 +26,9 @@ async function runSimilar(params: SimilarParams) {
       { status: 400 },
     );
   }
+
+  const denied = await enforceSportQuota("handball", id);
+  if (denied) return denied;
 
   const resolvedOdds = odds?.length ? odds : await fetchFixtureHOdds(id);
   const result = await similar(id, Math.min(Math.max(Number(k) || 10, 1), 50), {

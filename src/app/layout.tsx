@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -55,7 +56,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fraunces.variable} ${sourceSans.variable}`}>{children}</body>
+      <body className={`${fraunces.variable} ${sourceSans.variable}`}>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }
