@@ -33,14 +33,18 @@ export async function createCheckout(opts: {
   userEmail: string;
 }): Promise<string> {
   const productId = productIdForPlan(opts.plan);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3001";
+    const envUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "");
+    const appUrl = envUrl && !envUrl.includes("localhost") ? envUrl : "https://oddsvig.com";
 
   const session = await client().checkoutSessions.create({
     product_cart: [{ product_id: productId, quantity: 1 }],
     customer: { email: opts.userEmail },
     billing_currency: "USD",
     metadata: { user_id: opts.userId, plan: opts.plan },
-    return_url: `${appUrl}/account?checkout=success`,
+            return_url:
+      opts.plan === "pro" || opts.plan === "analyst" || opts.plan === "team"
+        ? `${appUrl}/smart-analysis`
+        : `${appUrl}/account?checkout=success`,
   });
 
   if (!session.checkout_url) {
