@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { enforceSportQuota } from "@/lib/auth/enforceSportQuota";
 import {
   explainFamily,
   findSimilarForBookmaker,
@@ -64,6 +65,12 @@ export async function POST(req: Request) {
   if (!eventId) {
     return NextResponse.json({ ok: false, error: "eventId is required." }, { status: 400 });
   }
+
+  // Günlük arama kotası: (kullanıcı, maç, gün) başına 1 hak. Aynı maç için birden fazla
+  // bookmaker / "yeniden hesapla" / cache-hit ek hak düşmez (bkz. sportQuotaGate.ts).
+  // Cache kontrolünden ÖNCE çalışmalı: cache'ten dönen sonuç da kullanıcıya değer teslim eder.
+  const denied = await enforceSportQuota("smart", eventId);
+  if (denied) return denied;
 
   // YENİ: fixtureOdds inşası artık cache kontrolünden ÖNCE yapılıyor. Sebebi: cache-hit
   // durumunda tam benzerlik araması (regimes) tekrar koşulmuyor ama CS 3:3 / CS 0:0 / favori
