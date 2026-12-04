@@ -143,7 +143,7 @@ export async function middleware(request: NextRequest) {
   if (isSmartRoute && !hasSmartAnalysisAccess(profile, user.email)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
-        { ok: false, error: "Smart Analysis requires Pro plan or higher." },
+        { ok: false, error: "Smart Analysis requires an active plan or pass." },
         { status: 403 },
       );
     }
@@ -158,7 +158,8 @@ export async function middleware(request: NextRequest) {
     if (
       pathname === "/api/archive-table" ||
       pathname.startsWith("/api/tennis/debug") ||
-      /^\/api\/(handball|basketball|volleyball|tennis)\/(search|match)\/?$/.test(pathname)
+      /^\/api\/(handball|basketball|volleyball|tennis)\/(search|match)\/?$/.test(pathname) ||
+      /^\/api\/smart-analysis\/(match|market-detect)\/?$/.test(pathname)
     ) {
       return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
     }

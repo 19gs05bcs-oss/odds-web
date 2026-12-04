@@ -11,6 +11,7 @@ const PLANS = [
     desc: "Solo use — get started with daily profile checks.",
     features: [
       "Live fixture bulletin",
+      "Smart Analysis page",
       "Up to 3 combined criteria / search",
       "20 searches / day",
       "MS, HT, O/U, BTTS filters",
@@ -25,7 +26,6 @@ const PLANS = [
     featured: true,
     features: [
       "Everything in Starter",
-      "Smart Analysis page",
       "Bookmaker & tolerance guide",
       "Up to 8 combined criteria / search",
       "100 searches / day",
@@ -56,7 +56,7 @@ const PASSES = [
     desc: "One match day, no commitment.",
     features: [
       "All 5 sports: football, handball, tennis, basketball, volleyball",
-      "Live fixture bulletin + Analyze",
+      "Live fixture bulletin + Analyze + Smart Analysis",
       "Up to 3 combined criteria / search",
       "15 searches",
     ],
@@ -70,7 +70,7 @@ const PASSES = [
     featured: true,
     features: [
       "All 5 sports: football, handball, tennis, basketball, volleyball",
-      "Live fixture bulletin + Analyze",
+      "Live fixture bulletin + Analyze + Smart Analysis",
       "Up to 3 combined criteria / search",
       "20 searches / day",
     ],

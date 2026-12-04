@@ -116,7 +116,7 @@ export function hasPlanAccess(
   return planRank(profile?.plan_id) >= planRank(minPlan);
 }
 
-/** Pro, Analyst, Team, or admin — not Starter ($9). */
+/** Any active member (Starter, Day/Weekend pass, Pro, Analyst, Team) or admin. */
 export function hasSmartAnalysisAccess(
   profile:
     | (Pick<ProfileRow, "subscription_status" | "is_admin" | "plan_id"> &
@@ -125,7 +125,7 @@ export function hasSmartAnalysisAccess(
     | undefined,
   email?: string | null,
 ): boolean {
-  return hasPlanAccess(profile, email ?? null, "pro");
+  return hasPlanAccess(profile, email ?? null, "starter");
 }
 
 /** @deprecated use hasMemberAccess */

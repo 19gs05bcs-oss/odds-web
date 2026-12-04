@@ -76,8 +76,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
         {upgradeSmart && !smartAccess ? (
           <p className={styles.bannerWarn}>
-            Smart Analysis requires <strong>Pro</strong> ($19/mo) or higher. Starter includes
-            Analyze, Seasons, and Matches — not the Smart Analysis guide.
+            Smart Analysis requires an active plan or pass. Choose a plan below to unlock it.
           </p>
         ) : null}
 
