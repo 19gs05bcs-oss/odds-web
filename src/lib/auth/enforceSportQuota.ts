@@ -19,7 +19,7 @@ const gate = createSportQuotaGate({
 });
 
 /** Spor similar rotalarının başında çağır: `const denied = await enforceSportQuota("handball", id); if (denied) return denied;` */
-export async function enforceSportQuota(sport: "handball" | "basketball" | "volleyball" | "tennis" | "smart", matchId: string) {
+export async function enforceSportQuota(sport: "handball" | "basketball" | "volleyball" | "icehockey" | "tennis" | "smart", matchId: string) {
   const denied = await gate(sport, matchId);
   return denied ? NextResponse.json(denied.body, { status: denied.status }) : null;
 }

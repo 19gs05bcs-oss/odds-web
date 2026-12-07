@@ -9,14 +9,14 @@ import { distinctDate, hit, shouldLog } from "@/lib/rateLimit";
 
 const MEMBER_PAGES = ["/analyze", "/matches"];
 const SMART_PAGES = ["/smart-analysis"];
-const MEMBER_API = ["/api/fixtures", "/api/fixtureh", "/api/handball", "/api/fixtureb", "/api/basketball", "/api/fixturev", "/api/volleyball", "/api/fixturet", "/api/analyze", "/api/archive-table", "/api/tennis"];
+const MEMBER_API = ["/api/fixtures", "/api/fixtureh", "/api/handball", "/api/fixtureb", "/api/basketball", "/api/fixturev", "/api/volleyball", "/api/fixtureih", "/api/icehockey", "/api/fixturet", "/api/analyze", "/api/archive-table", "/api/tennis"];
 const SMART_API = ["/api/smart-analysis"];
 
 // Üye API'lerinde kullanıcı başına sınırlar (UI normalde bunların çok altında kalır).
 // RATE_LIMIT_MODE: "off" = kapalı, "log" (varsayılan) = engellemez, sadece Railway loguna yazar,
 // "enforce" = gerçekten 429 döner. Önce log modunda gerçek kullanımı gözle, sonra enforce'a geç.
 const API_MAX_PER_MIN = 600; // tüm üye/Smart API istekleri, dakikada
-const DATE_FETCH_PREFIXES = ["/api/fixtures", "/api/fixtureh", "/api/fixtureb", "/api/fixturev", "/api/fixturet"];
+const DATE_FETCH_PREFIXES = ["/api/fixtures", "/api/fixtureh", "/api/fixtureb", "/api/fixturev", "/api/fixtureih", "/api/fixturet"];
 const MAX_DISTINCT_DATES_PER_HOUR = 60; // saatte farklı bülten günü sayısı
 
 function tooMany(retryAfterSec: number, msg: string) {
@@ -158,7 +158,7 @@ export async function middleware(request: NextRequest) {
     if (
       pathname === "/api/archive-table" ||
       pathname.startsWith("/api/tennis/debug") ||
-      /^\/api\/(handball|basketball|volleyball|tennis)\/(search|match)\/?$/.test(pathname) ||
+      /^\/api\/(handball|basketball|volleyball|icehockey|tennis)\/(search|match)\/?$/.test(pathname) ||
       /^\/api\/smart-analysis\/(match|market-detect)\/?$/.test(pathname)
     ) {
       return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
@@ -231,6 +231,8 @@ export const config = {
     "/api/basketball/:path*",
     "/api/fixturev/:path*",
     "/api/volleyball/:path*",
+    "/api/fixtureih/:path*",
+    "/api/icehockey/:path*",
     "/api/fixturet/:path*",
     "/api/analyze/:path*",
     "/api/archive-table/:path*",

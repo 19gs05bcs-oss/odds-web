@@ -55,7 +55,7 @@ const PASSES = [
     period: "24 hours",
     desc: "One match day, no commitment.",
     features: [
-      "All 5 sports: football, handball, tennis, basketball, volleyball",
+      "All 6 sports: football, handball, tennis, basketball, volleyball, ice hockey",
       "Live fixture bulletin + Analyze + Smart Analysis",
       "Up to 3 combined criteria / search",
       "15 searches",
@@ -69,7 +69,7 @@ const PASSES = [
     desc: "Saturday + Sunday action. Sold Friday–Sunday.",
     featured: true,
     features: [
-      "All 5 sports: football, handball, tennis, basketball, volleyball",
+      "All 6 sports: football, handball, tennis, basketball, volleyball, ice hockey",
       "Live fixture bulletin + Analyze + Smart Analysis",
       "Up to 3 combined criteria / search",
       "20 searches / day",

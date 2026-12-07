@@ -1,5 +1,5 @@
 /**
- * Spor analizleri (handball / basketball / volleyball / tennis) için günlük arama kotası.
+ * Spor analizleri (handball / basketball / volleyball / icehockey / tennis) için günlük arama kotası.
  * Futbol /api/analyze ile AYNI sayaç (search_usage) ve AYNI plan limitleri kullanılır.
  *
  * Bir "kullanım" = bir kullanıcının bir günde bir maçı (spor + maç id) ilk analiz etmesi.
